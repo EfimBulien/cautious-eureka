@@ -1,0 +1,51 @@
+flowchart TD
+    A([Начало findIPAddresses]) --> B[Вход: text: const string&]
+    B --> C[Скомпилировать regex ipPattern]
+    C --> D[Создать пустой вектор ipAddresses]
+    D --> E[Создать sregex_iterator iter<br/>по text с ipPattern]
+    E --> F[Создать end — конечный итератор]
+    F --> G{iter != end?}
+    G -- Нет --> H([Вернуть ipAddresses])
+    G -- Да --> I[Добавить в ipAddresses<br/>совпадение iter-0 в виде строки]
+    I --> J[++iter]
+    J --> G
+
+
+flowchart TD
+    A([Начало inputFromKeyboard]) --> B[Вывести приглашение<br/>'Введите текст... пустую строку для завершения']
+    B --> C[text, line]
+    C --> D{getline cin, line<br/>успешно?}
+    D -- Нет --> H([Вернуть text])
+    D -- Да --> E{line пустая?}
+    E -- Да --> H
+    E -- Нет --> F[text += line + '/n']
+    F --> D
+
+
+flowchart TD
+    A([Начало inputFromFile]) --> B[Вход: filename: const string&]
+    B --> C[Открыть ifstream file по filename]
+    C --> D{file.is_open?}
+    D -- Нет --> E[throw runtime_error<br/>'Не удалось открыть файл: ' + filename]
+    E --> Z([Исключение уходит в catch])
+    D -- Да --> F[text, line]
+    F --> G{getline file, line<br/>успешно?}
+    G -- Нет --> I[file.close]
+    G -- Да --> H[text += line + '/n']
+    H --> G
+    I --> J([Вернуть text])
+
+flowchart TD
+    Z["Начало main()"] --> M["int main()"]
+    M --> W{_WIN32?}
+    W -- Да --> API["SetConsoleCP(CP_UTF8)
+    / OutputCP(CP_UTF8)"]
+    M --> M1["Меню выбора switch()"]
+    M1 -- 1 --> K["inputFromKeyboard()"]
+    M1 -- 2 --> F["inputFromFile()"]
+    F -. throw runtime_error .-> C["catch() в main()"]
+    K --> T[text]
+    F --> T
+    T --> R["findIPAddresses()"]
+    R --> V["vector&lt;string&gt; ipAddresses()"]
+    V --> OUT[Вывод результата]

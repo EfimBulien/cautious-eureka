@@ -1,0 +1,85 @@
+flowchart TD
+    A([Начало main]) --> B[SetConsoleCP UTF8]
+    B --> C[Создать DoublyLinkedList list и Queue queue]
+    C --> M[Главное меню: показать структуру и пункты 1-8, 0]
+    M --> N[Считать выбор choice]
+    N -- 0 --> Z([return 0])
+    N -- 1 --> T[Переключить флаг useQueue]
+    T --> M
+    N -- 2 --> R[readTrain с валидацией]
+    R --> U{корректен?}
+    U -- Нет --> M
+    U -- Да --> V{dобавить в список или очередь}
+    V -- список --> W[list.addBack(t)]
+    V -- очередь --> X[queue.addBack(t)]
+    W --> M
+    X --> M
+    N -- 3 --> Y[fillTestData — 11 тестовых поездов в активную структуру]
+    Y --> M
+    N -- 4 --> P[printTable активной структуры]
+    P --> M
+    N -- 5 --> Q[Выбрать столбец и направление]
+    Q --> S[sortByColumn активной структуры]
+    S --> M
+    N -- 6 --> F[filterMoscowSPb активной структуры]
+    F --> M
+    N -- 7 --> D[removeMiddle по позиции активной структуры]
+    D --> M
+    N -- 8 --> E[update по позиции активной strukture]
+    E --> M
+    N -- default --> G[Вывести 'Неверный выбор!']
+    G --> M
+
+flowchart TD
+    A([Начало DoublyLinkedList::addMiddle]) --> B[Вход: t, pos]
+    B --> C{pos <= 0?}
+    C -- Да --> D[addFront(t)]
+    C -- Нет --> E{pos >= cnt?}
+    E -- Да --> F[addBack(t)]
+    E -- Нет --> G[Пройти к узлу на позиции pos]
+    G --> H[Создать новый узел с t]
+    H --> I[Переставить prev/next связей]
+    I --> J[cnt++]
+    D --> J
+    F --> J
+    J --> K([Вернуться])
+
+flowchart TD
+    A([Начало DoublyLinkedList::removeMiddle]) --> B[Вход: pos]
+    B --> C{cnt == 0?}
+    C -- Да --> Z([Вернуться])
+    C -- Нет --> D{pos <= 0?}
+    D -- Да --> E[removeFront]
+    D -- Нет --> F{pos >= cnt-1?}
+    F -- Да --> G[removeBack]
+    F -- Нет --> H[Пройти к узлу на позиции pos]
+    H --> I[Переставить связи соседей]
+    I --> J[Удалить узел]
+    J --> K[cnt--]
+    E --> K
+    G --> K
+    K --> Z
+
+flowchart TD
+    A([Начало filterMoscowSPb]) --> B[Проход по всем узлам структуры]
+    B --> C{отправление == Москва и назначение == Санкт-Петербург?}
+    C -- Да --> D[добавить в результат, обновить max время]
+    C -- Нет --> E[пропустить]
+    D --> F{ещё узлы?}
+    E --> F
+    F -- Да --> B
+    F -- Нет --> G{результат пуст?}
+    G -- Да --> H[Вывести 'Таких поездов нет']
+    G -- Нет --> I[Вывести таблицу результата]
+    I --> J[Вывести 'Максимальное время в пути: X ч Y мин']
+    J --> Z([Вернуться])
+    H --> Z
+
+flowchart TD
+    M["main()"] --> SEL["Выбор структуры: список или очередь"]
+    SEL --> ADD["addFront/addMiddle/addBack"]
+    SEL --> DEL["removeFront/removeMiddle/removeBack"]
+    SEL --> UPD["update по позиции"]
+    SEL --> SORT["sortByColumn по любому столбцу"]
+    SEL --> PRINT["printTable табличный вывод"]
+    SEL --> FILTER["filterMoscowSPb +	max время"]

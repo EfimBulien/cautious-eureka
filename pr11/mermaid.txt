@@ -1,0 +1,61 @@
+flowchart TD
+    A([Начало print]) --> B[Вход: v: const vector&lt;int&gt;&,<br/>title: const char*]
+    B --> C[Вывести title в cout]
+    C --> D[std::copy: от v.begin до v.end<br/>в ostream_iterator с разделителем ' ']
+    D --> E[Вывести '\n']
+    E --> F([Вернуться в main])
+
+
+flowchart TD
+    A([Начало partitionBySign]) --> B[Вход: arr: vector&lt;int&gt;&]
+    B --> C[Создать пустой вектор temp]
+    C --> D[temp.reserve — arr.size]
+    D --> E[Проход 1: перебрать элементы x из arr]
+    E --> F{Ещё есть элементы?}
+    F -- Нет --> K[Проход 2: перебрать элементы x из arr]
+    F -- Да --> G{x >= 0?}
+    G -- Да --> H[temp.push_back — x]
+    G -- Нет --> I[Пропустить x]
+    H --> F
+    I --> F
+    K --> L{Ещё есть элементы?}
+    L -- Нет --> R[arr = std::move — temp<br/>перенос без копирования]
+    L -- Да --> M{x < 0?}
+    M -- Да --> N[temp.push_back — x]
+    M -- Нет --> O[Пропустить x]
+    N --> L
+    O --> L
+    R --> S([Вернуться в main])
+
+
+flowchart TD
+    A([Начало main]) --> B[SetConsoleOutputCP — CP_UTF8<br/>SetConsoleCP — CP_UTF8]
+    B --> C[int n = 0]
+    C --> D[Вывести 'Введите размер массива: ']
+    D --> E{cin >> n успешно<br/>И n > 0?}
+    E -- Нет --> F[Вывести 'Некорректный размер массива!']
+    F --> G([return 1])
+    E -- Да --> H[Создать vector&lt;int&gt; arr размера n]
+    H --> I[Вывести 'Введите n целых чисел: ']
+    I --> J{Ещё есть непрочитанные<br/>элементы arr?}
+    J -- Нет --> P[print arr — 'Исходный массив:']
+    J -- Да --> K{cin >> x успешно?}
+    K -- Нет --> L[Вывести 'Ошибка ввода!']
+    L --> M([return 1])
+    K -- Да --> J
+    P --> Q[partitionBySign — arr]
+    Q --> R[print arr — 'Преобразованный массив:']
+    R --> S([return 0])
+
+
+
+
+flowchart TD
+    M["main()"] --> W["windows.h:<br/>SetConsoleCP / SetConsoleOutputCP"]
+    M --> IN["Ввод n и элементов через cin"]
+    IN -- некорректный ввод --> E["Сообщение об ошибке<br/>return 1"]
+    IN -- корректный ввод --> P1["print() — исходный массив"]
+    P1 --> PART["partitionBySign()"]
+    PART --> T["temp: >= 0, затем < 0<br/>arr = std::move(temp)"]
+    T --> P2["print() — результат"]
+    P2 --> OK(["return 0"])
