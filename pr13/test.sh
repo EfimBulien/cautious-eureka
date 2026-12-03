@@ -1,10 +1,41 @@
 #!/bin/bash
 
 SRC="main.cpp"
-BIN="./main.exe"
+OS="$(uname -s)"
 
-echo "Компиляция $SRC"
-g++ -std=c++17 "$SRC" -o "$BIN" -finput-charset=UTF-8 -fexec-charset=UTF-8
+if [[ "$OS" == MINGW* || "$OS" == MSYS* || "$OS" == CYGWIN* ]]; then
+    # Windows (Git Bash / MSYS2 / Cygwin) — кросс-компиляция в .exe
+    BIN="./main.exe"
+    if command -v x86_64-w64-mingw32-g++ >/dev/null 2>&1; then
+        CXX="x86_64-w64-mingw32-g++"
+        CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8)
+    elif command -v clang++ >/dev/null 2>&1; then
+        CXX="clang++"
+        CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -target x86_64-w64-mingw32)
+    else
+        echo "Компилятор C++ для Windows не найден! Установите mingw-w64 (x86_64-w64-mingw32-g++) или используйте clang++."
+        exit 1
+    fi
+elif command -v clang++ >/dev/null 2>&1; then
+    CXX="clang++"
+    if [ "$OS" = "Darwin" ]; then
+        CXXFLAGS=(-std=c++17)
+    else
+        CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8)
+    fi
+    BIN="./main"
+elif command -v g++ >/dev/null 2>&1; then
+    CXX="g++"
+    CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8)
+    BIN="./main"
+else
+    echo "Компилятор C++ не найден!"
+    exit 1
+fi
+
+echo "Компиляция $SRC (компилятор: $CXX, ОС: $OS)"
+
+"$CXX" "${CXXFLAGS[@]}" "$SRC" -o "$BIN"
 if [ $? -ne 0 ]; then
     echo "Ошибка компиляции!"
     exit 1
@@ -49,7 +80,7 @@ run_test 1 "Нормальная ситуация" "Заполнение тес�
     "2\n0\n" \
     0 "Заполнено 11 поездов"
 
-run_test 2 "Нормальная ситуация" "Фильтр Москва -> Санкт-Петербург и	max время" \
+run_test 2 "Нормальная ситуация" "Фильтр Москва -> Санкт-Петербург и макс время" \
     "2\n5\n0\n" \
     0 "Максимальное время в пути"
 

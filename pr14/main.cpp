@@ -4,6 +4,7 @@
 #include <iomanip>
 #include <algorithm>
 #include <limits>
+#include <sstream>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -93,32 +94,64 @@ std::vector<Train> testData() {
     };
 }
 
+std::size_t utf8Length(const std::string& s) {
+    std::size_t len = 0;
+    for (unsigned char c : s) {
+        if ((c & 0xC0) != 0x80) ++len;
+    }
+    return len;
+}
+
+std::string padRight(const std::string& s, std::size_t width) {
+    std::size_t len = utf8Length(s);
+    if (len >= width) return s;
+    return s + std::string(width - len, ' ');
+}
+
+std::string padLeft(const std::string& s, std::size_t width) {
+    std::size_t len = utf8Length(s);
+    if (len >= width) return s;
+    return std::string(width - len, ' ') + s;
+}
+
+std::string twoDigits(int v) {
+    std::ostringstream os;
+    os << std::setw(2) << std::setfill('0') << v;
+    return os.str();
+}
+
+std::string formatTime(const Time& t) {
+    return twoDigits(t.hours) + ":" + twoDigits(t.minutes);
+}
+
+constexpr std::size_t W_NUM  = 8;
+constexpr std::size_t W_DEP  = 20;
+constexpr std::size_t W_DST  = 20;
+constexpr std::size_t W_TIME = 8;
+
 void printTrainRow(const Train& t) {
-    std::cout << std::setw(8) << t.number
-              << std::setw(18) << t.departure
-              << std::setw(18) << t.destination
-              << std::setw(2) << std::setfill('0') << t.depTime.hours << ":"
-              << std::setw(2) << std::setfill('0') << t.depTime.minutes << std::setfill(' ')
-              << std::setw(9) << std::setfill('0') << t.travelTime.hours << ":"
-              << std::setw(2) << std::setfill('0') << t.travelTime.minutes << std::setfill(' ')
+    std::cout << padLeft(std::to_string(t.number), W_NUM)
+              << ' ' << padRight(t.departure, W_DEP)
+              << ' ' << padRight(t.destination, W_DST)
+              << ' ' << padLeft(formatTime(t.depTime), W_TIME)
+              << ' ' << padLeft(formatTime(t.travelTime), W_TIME)
               << '\n';
 }
 
 void printTableHeader() {
-    std::cout << std::setw(8) << "Номер"
-              << std::setw(18) << "Отправление"
-              << std::setw(18) << "Назначение"
-              << std::setw(12) << "Время отправл."
-              << std::setw(12) << "Время в пути"
+    std::cout << padLeft("Номер", W_NUM)
+              << ' ' << padRight("Отправление", W_DEP)
+              << ' ' << padRight("Назначение", W_DST)
+              << ' ' << padLeft("Отправл.", W_TIME)
+              << ' ' << padLeft("В пути", W_TIME)
               << '\n';
-    std::cout << std::string(68, '-') << '\n';
+    std::size_t lineLen = W_NUM + W_DEP + W_DST + W_TIME * 2 + 4;
+    std::cout << std::string(lineLen, '-') << '\n';
 }
 
 bool isMoscowSPb(const Train& t) {
     return t.departure == "Москва" && t.destination == "Санкт-Петербург";
 }
-
-// ---------- Двусвязный список ----------
 
 struct DNode {
     Train data;
@@ -277,8 +310,6 @@ public:
         cnt = 0;
     }
 };
-
-// ---------- Очередь (на связных узлах) ----------
 
 struct QNode {
     Train data;

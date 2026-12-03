@@ -23,17 +23,30 @@ flowchart TD
     S --> T([return 0])
 
 flowchart TD
+    A(["Начало hasZeroOnMainDiagonal"]) --> B["Вход: mat: const vector<vector<int>>&"]
+    B --> C["rows = static_cast<int>(mat.size())"]
+    C --> D["cols = static_cast<int>(mat[0].size())"]
+    D --> E["limit = min(rows, cols)"]
+    E --> F["i = 0"]
+    F --> G{"i < limit?"}
+    G -- Нет --> H(["return false"])
+    G -- Да --> I{"mat[i][i] == 0?"}
+    I -- Да --> J(["return true"])
+    I -- Нет --> K["i = i + 1"]
+    K --> G
+
+flowchart TD
     A([Начало insertionSortRowDesc]) --> B[Вход: row: vector<int>&]
     B --> C[i = 1]
     C --> D{i < m?}
     D -- Нет --> Z([Вернуться])
-    D -- Да --> E[key = row[i]]
+    D -- Да --> E["key = row[i]"]
     E --> F[j = i - 1]
-    F --> G{j >= 0 и row[j] < key?}
-    G -- Да --> H[row[j+1] = row[j]]
+    F --> G{"j >= 0 и row[j] < key?"}
+    G -- Да --> H["row[j+1] = row[j]"]
     H --> I[j = j - 1]
     I --> G
-    G -- Нет --> J[row[j+1] = key]
+    G -- Нет --> J["row[j+1] = key"]
     J --> K[i = i + 1]
     K --> D
 

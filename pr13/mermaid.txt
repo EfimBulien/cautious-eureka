@@ -7,7 +7,7 @@ flowchart TD
     N -- 1 --> P[inputTrain с валидацией]
     P --> Q{Ввод корректен?}
     Q -- Нет --> M
-    Q -- Да --> R[trains.push_back(t)]
+    Q -- Да --> R["trains.push_back(t)"]
     R --> M
     N -- 2 --> S[fillTestData — 11 тестовых поездов]
     S --> M
@@ -16,7 +16,7 @@ flowchart TD
     N -- 4 --> U[Выбрать столбец и направление]
     U --> V[sortByColumn — std::sort по выбранному столбцу]
     V --> M
-    N -- 5 --> W[filterMoscowSPb — фильтр и	max время]
+    N -- 5 --> W[filterMoscowSPb — фильтр и макс. время]
     W --> M
     N -- default --> X[Вывести 'Неверный выбор!']
     X --> M
@@ -45,7 +45,7 @@ flowchart TD
     C -- Да --> Z([Вернуться])
     C -- Нет --> D[std::sort с лямбтой по col]
     D -- возрастание --> E[a < b]
-    D -- убывание --> F[! (a < b)]
+    D -- убывание --> F["! (a < b)"]
     E --> G[trains отсортирован]
     F --> G
     G --> Z

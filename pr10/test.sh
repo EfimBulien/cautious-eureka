@@ -1,10 +1,34 @@
 #!/bin/bash
 
 SRC="ip_finder.cpp"
-BIN="./ip_finder.exe"
+OS="$(uname -s)"
 
-echo "Компиляция $SRC"
-g++ -std=c++17 "$SRC" -o "$BIN" -finput-charset=UTF-8 -fexec-charset=UTF-8
+if [[ "$OS" == MINGW* || "$OS" == MSYS* || "$OS" == CYGWIN* ]]; then
+    # Windows (Git Bash / MSYS2 / Cygwin) — кросс-компиляция в .exe
+    BIN="./ip_finder.exe"
+    if command -v x86_64-w64-mingw32-g++ >/dev/null 2>&1; then
+        CXX="x86_64-w64-mingw32-g++"
+        CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8)
+    elif command -v clang++ >/dev/null 2>&1; then
+        CXX="clang++"
+        CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8 -target x86_64-w64-mingw32)
+    else
+        echo "Компилятор C++ для Windows не найден! Установите mingw-w64 (x86_64-w64-mingw32-g++) или используйте clang++."
+        exit 1
+    fi
+elif [ "$OS" = "Darwin" ]; then
+    CXX="clang++"
+    CXXFLAGS=(-std=c++17)
+    BIN="./ip_finder"
+else
+    CXX="g++"
+    CXXFLAGS=(-std=c++17 -finput-charset=UTF-8 -fexec-charset=UTF-8)
+    BIN="./ip_finder"
+fi
+
+echo "Компиляция $SRC (компилятор: $CXX, ОС: $OS)"
+
+"$CXX" "${CXXFLAGS[@]}" "$SRC" -o "$BIN"
 if [ $? -ne 0 ]; then
     echo "Ошибка компиляции!"
     exit 1

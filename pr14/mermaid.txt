@@ -9,12 +9,12 @@ flowchart TD
     N -- 2 --> R[readTrain с валидацией]
     R --> U{корректен?}
     U -- Нет --> M
-    U -- Да --> V{dобавить в список или очередь}
+    U -- Да --> V{добавить в список или очередь}
     V -- список --> W[list.addBack(t)]
     V -- очередь --> X[queue.addBack(t)]
     W --> M
     X --> M
-    N -- 3 --> Y[fillTestData — 11 тестовых поездов в активную структуру]
+    N -- 3 --> Y[testData — 11 тестовых поездов в активную структуру]
     Y --> M
     N -- 4 --> P[printTable активной структуры]
     P --> M
@@ -25,7 +25,7 @@ flowchart TD
     F --> M
     N -- 7 --> D[removeMiddle по позиции активной структуры]
     D --> M
-    N -- 8 --> E[update по позиции активной strukture]
+    N -- 8 --> E[update по позиции активной структуры]
     E --> M
     N -- default --> G[Вывести 'Неверный выбор!']
     G --> M
@@ -82,4 +82,4 @@ flowchart TD
     SEL --> UPD["update по позиции"]
     SEL --> SORT["sortByColumn по любому столбцу"]
     SEL --> PRINT["printTable табличный вывод"]
-    SEL --> FILTER["filterMoscowSPb +	max время"]
+    SEL --> FILTER["filterMoscowSPb + макс. время"]
